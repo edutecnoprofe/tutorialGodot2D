@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test de práctica · Teoría de programación: diccionarios</title>
+<meta name="description" content="Test de práctica sobre diccionarios, arrays y lo usado en los tutoriales. Cada vez salen preguntas distintas.">
+<link rel="stylesheet" href="../../estilo.css">
+<style>
+.test-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 0; }
+.test-barra button, .test-pie button { font: inherit; font-weight: 700; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; background: var(--acento); color: #fff; }
+.test-barra button.sec, .test-pie button.sec { background: var(--papel); color: var(--acento); border: 2px solid var(--acento); }
+.test-semilla { color: var(--suave); font-size: .9rem; }
+.pregunta { background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; padding: 16px 18px 14px; margin: 18px 0; }
+.pregunta h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 .4em; font-size: 1.05rem; }
+.pregunta .tema { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--acento); }
+.pregunta .nivel { margin-left: auto; font-size: .8rem; color: var(--suave); white-space: nowrap; }
+.pregunta .codigo { margin: 10px 0; }
+.opciones { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.opciones label { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border: 1px solid var(--linea); border-radius: 8px; cursor: pointer; }
+.opciones label:hover { border-color: var(--acento); }
+.opciones input { margin-top: .35em; flex: none; }
+.opciones code { white-space: pre-wrap; }
+.opciones .letra { font-weight: 700; color: var(--suave); }
+.pregunta.corregida .opciones label { cursor: default; }
+.opciones label.buena { border: 2px solid #2f9a6a; background: color-mix(in srgb, #2f9a6a 12%, transparent); }
+.opciones label.fallo { border: 2px solid #d24b4b; background: color-mix(in srgb, #d24b4b 12%, transparent); }
+.explica { display: none; margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--codigo); font-size: .95rem; }
+.pregunta.corregida .explica { display: block; }
+.marca { font-weight: 800; }
+.marca.ok { color: #2f9a6a; } .marca.no { color: #d24b4b; }
+.resultado { display: none; text-align: center; padding: 18px; border-radius: 12px; border: 2px solid var(--acento); background: var(--papel); margin: 20px 0; }
+.resultado.visible { display: block; }
+.resultado .nota { font-size: 2.2rem; font-weight: 800; color: var(--acento); line-height: 1.2; }
+.test-pie { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 24px 0 40px; }
+</style>
+</head>
+<body class="prog">
+<header class="cabecera">
+<p class="serie"><a href="../../index.html">Inicio</a> · <a href="../../programacion/index.html">Teoría de programación: diccionarios</a> · Test</p>
+<h1>Test de práctica: diccionarios y arrays</h1>
+<p class="entrada">Preguntas sobre diccionarios, arrays y lo que hemos usado en los tutoriales. Cada test es distinto: cambian los datos, las operaciones y los ejemplos, así que puedes repetirlo todas las veces que quieras.</p>
+</header>
+<main>
+<section class="caja"><h2>Cómo funciona</h2>
+<ul>
+<li><b>15 preguntas</b>, de más fáciles a más difíciles. En cada una hay <b>una sola respuesta correcta</b>.</li>
+<li>Tres tipos: <b>¿qué muestra el print?</b> (sigue las operaciones y haz la consulta), <b>completa el código</b> (elige la línea que falta) y <b>¿qué hace el código?</b> (elige la descripción real).</li>
+<li>Todo el código es GDScript de Godot 4.6. «Da error» significa que Godot se para con un error al ejecutar esa línea.</li>
+<li>Responde todas y pulsa <b>Corregir</b>: verás la nota y la explicación de cada pregunta. Después, <b>Nuevo test</b>.</li>
+</ul>
+<div class="test-barra"><button type="button" id="nuevo">🔄 Nuevo test</button><span class="test-semilla" id="semilla"></span></div>
+</section>
+<div id="preguntas"></div>
+<div class="resultado" id="resultado"></div>
+<div class="test-pie"><button type="button" id="corregir">✔ Corregir</button><button type="button" class="sec" id="nuevo2">🔄 Nuevo test</button></div>
+<nav class="navegacion"><a href="../tutorial5/index.html">← Guardar y cargar en JSON</a><span></span></nav>
+</main>
+<footer class="pie"><p>Teoría de programación: diccionarios · Godot 4.6 · <a href="../../programacion/index.html">Todos los tutoriales de la serie</a> · <a href="../../index.html">Inicio</a></p></footer>
+<script src="test.js"></script>
+<script>
+(function () {
+  "use strict";
+  const T = window.TestDicc;
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const LETRAS = "ABCD";
+  let test = [], corregido = false;
+
+  function semillaDeUrl() {
+    const m = location.hash.match(/s=(\d+)/);
+    return m ? Number(m[1]) : null;
+  }
+  function nuevaSemilla() { return Math.floor(Math.random() * 900000) + 100000; }
+
+  function pintar(seed) {
+    test = T.generarTest(seed);
+    corregido = false;
+    document.getElementById("semilla").textContent = "Test nº " + seed;
+    const cont = document.getElementById("preguntas");
+    cont.innerHTML = test.map((p, i) => {
+      const ops = p.opciones.map((o, j) => {
+        const txt = p.tipo === "describir" ? o : "<code>" + esc(o) + "</code>";
+        return `<li><label><input type="radio" name="p${i}" value="${j}"><span class="letra">${LETRAS[j]})</span><span>${txt}</span></label></li>`;
+      }).join("");
+      const nivel = "★".repeat(Math.min(p.nivel, 4)) + "☆".repeat(Math.max(0, 4 - p.nivel));
+      return `<section class="pregunta" id="p${i}">
+<h3><span class="paso-n">${i + 1}</span><span><span class="tema">${p.tema}</span><br>${p.enunciado}</span><span class="nivel" title="Dificultad">${nivel}</span></h3>
+<pre class="codigo"><code>${esc(p.codigo)}</code></pre>
+<ul class="opciones">${ops}</ul>
+<div class="explica"></div>
+</section>`;
+    }).join("");
+    document.getElementById("resultado").className = "resultado";
+    document.getElementById("corregir").disabled = false;
+  }
+
+  function corregir() {
+    if (corregido) return;
+    const sinResponder = test.filter((_, i) => !document.querySelector(`input[name=p${i}]:checked`)).length;
+    if (sinResponder && !confirm(`Te faltan ${sinResponder} preguntas por responder. ¿Corregir igualmente?`)) return;
+    corregido = true;
+    let bien = 0;
+    test.forEach((p, i) => {
+      const sec = document.getElementById("p" + i);
+      const marcada = document.querySelector(`input[name=p${i}]:checked`);
+      const elegida = marcada ? Number(marcada.value) : -1;
+      const labels = sec.querySelectorAll(".opciones label");
+      labels.forEach((l, j) => {
+        l.querySelector("input").disabled = true;
+        if (j === p.correcta) l.classList.add("buena");
+        else if (j === elegida) l.classList.add("fallo");
+      });
+      const ok = elegida === p.correcta;
+      if (ok) bien++;
+      sec.classList.add("corregida");
+      sec.querySelector(".explica").innerHTML =
+        `<span class="marca ${ok ? "ok" : "no"}">${ok ? "✔ Correcta." : elegida < 0 ? "Sin responder." : "✘ Incorrecta."}</span> ` +
+        `La respuesta es la <b>${LETRAS[p.correcta]}</b>. ${p.explicacion}`;
+    });
+    const nota = Math.round((bien / test.length) * 100) / 10;
+    let mejor = null;
+    try {
+      mejor = Number(localStorage.getItem("testDiccMejor") || 0);
+      if (nota > mejor) localStorage.setItem("testDiccMejor", String(nota));
+    } catch (e) { mejor = null; }
+    const msg = nota >= 9 ? "¡Dominas los diccionarios!" : nota >= 7 ? "¡Muy bien! Revisa las que has fallado." : nota >= 5 ? "Aprobado. Lee las explicaciones y haz otro test." : "Repasa los tutoriales y vuelve a intentarlo con un test nuevo.";
+    const res = document.getElementById("resultado");
+    res.innerHTML = `<div class="nota">${bien} / ${test.length} · ${nota.toLocaleString("es")}</div><p>${msg}</p>` +
+      (mejor !== null ? `<p class="test-semilla">Tu mejor nota en este navegador: ${Math.max(mejor, nota).toLocaleString("es")}</p>` : "");
+    res.className = "resultado visible";
+    document.getElementById("corregir").disabled = true;
+    res.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function nuevo() {
+    const s = nuevaSemilla();
+    history.replaceState(null, "", "#s=" + s);
+    pintar(s);
+    window.scrollTo({ top: document.getElementById("preguntas").offsetTop - 20, behavior: "smooth" });
+  }
+
+  document.getElementById("corregir").addEventListener("click", corregir);
+  document.getElementById("nuevo").addEventListener("click", nuevo);
+  document.getElementById("nuevo2").addEventListener("click", nuevo);
+  let s = semillaDeUrl();
+  if (!s) { s = nuevaSemilla(); history.replaceState(null, "", "#s=" + s); }
+  pintar(s);
+})();
+</script>
+</body>
+</html>

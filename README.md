@@ -37,5 +37,6 @@ Qué es un diccionario y cuatro prácticas que crecen hasta una base de datos gu
 3. [Tutorial 3: un inventario que cuenta](programacion/tutorial3/index.html)
 4. [Tutorial 4: base de datos de alumnos](programacion/tutorial4/index.html)
 5. [Tutorial 5: guardar y cargar en JSON](programacion/tutorial5/index.html)
+6. [Test de práctica: diccionarios y arrays](programacion/test/index.html) — preguntas distintas cada vez
 
 Cada tutorial incluye el proyecto al empezar y el proyecto terminado (.zip) para abrirlos en Godot 4.6.
